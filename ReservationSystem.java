@@ -1,6 +1,4 @@
 
-package com.mycompany.airlinereservationsystemproject;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -74,29 +72,25 @@ public class ReservationSystem {
     public void sortByPriceAscending() {
         GenericSorter.sort(
                 flights,
-                Comparator.comparingDouble(Flight::getPrice)
-        );
+                Comparator.comparingDouble(Flight::getPrice));
     }
 
     public void sortByPriceDescending() {
         GenericSorter.sort(
                 flights,
-                Comparator.comparingDouble(Flight::getPrice).reversed()
-        );
+                Comparator.comparingDouble(Flight::getPrice).reversed());
     }
 
     public void sortByDepartureTime() {
         GenericSorter.sort(
                 flights,
-                Comparator.comparing(Flight::getDepartureTime)
-        );
+                Comparator.comparing(Flight::getDepartureTime));
     }
 
     public void sortByDuration() {
         GenericSorter.sort(
                 flights,
-                Comparator.comparing(Flight::getDuration)
-        );
+                Comparator.comparing(Flight::getDuration));
     }
 
     public void sortByFlightNumber() {
@@ -122,9 +116,8 @@ public class ReservationSystem {
         for (Seat seat : availableSeats) {
             System.out.println(
                     seat.getSeatNumber() + " | "
-                    + seat.getSeatClass() + " | "
-                    + seat.calculatePrice()
-            );
+                            + seat.getSeatClass() + " | "
+                            + seat.calculatePrice());
         }
     }
 
@@ -139,14 +132,12 @@ public class ReservationSystem {
 
         if (!flights.contains(flight)) {
             throw new IllegalArgumentException(
-                    "Flight does not exist in the system."
-            );
+                    "Flight does not exist in the system.");
         }
 
         if (!flight.getSeats().contains(seat)) {
             throw new IllegalArgumentException(
-                    "Seat does not belong to this flight."
-            );
+                    "Seat does not belong to this flight.");
         }
 
         if (!seat.isAvailable()) {
@@ -157,8 +148,7 @@ public class ReservationSystem {
             if (existingBooking.getBookingId().equalsIgnoreCase(
                     booking.getBookingId())) {
                 throw new IllegalArgumentException(
-                        "Booking ID already exists."
-                );
+                        "Booking ID already exists.");
             }
         }
 

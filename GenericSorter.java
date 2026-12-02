@@ -1,6 +1,4 @@
 
-package com.mycompany.airlinereservationsystemproject;
-
 import java.util.Comparator;
 import java.util.List;
 

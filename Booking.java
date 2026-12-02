@@ -1,13 +1,8 @@
-package AirplaneProgProject;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.Objects;
-
-import AirplaneProgProject.others.Flight;
-import AirplaneProgProject.others.Passenger;
-import airlineProject.Seat;
 
 public class Booking implements Cancellable {
     private String bookingId;

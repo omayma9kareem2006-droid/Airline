@@ -1,4 +1,3 @@
-package AirplaneProgProject;
 
 public enum BookingStatus {
 

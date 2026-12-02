@@ -2,13 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.airlinereservationsystemproject;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class Flight implements Comparable<Flight> ,Priceable{
+public abstract class Flight implements Comparable<Flight>, Priceable {
     private String flightNumber;
     private String origin;
     private String destination;
@@ -16,7 +16,8 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
     private LocalDateTime arrivalTime;
     private double basePrice;
     private FlightStatus status;
-    private final List<Seat> seats=new ArrayList<>();    
+    private final List<Seat> seats = new ArrayList<>();
+
     public Flight(
             String flightNumber,
             String origin,
@@ -24,8 +25,7 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
             LocalDateTime departureTime,
             LocalDateTime arrivalTime,
             double basePrice,
-            FlightStatus status
-    ){
+            FlightStatus status) {
         if (flightNumber == null) {
             throw new IllegalArgumentException("flightNumber must not be null");
         }
@@ -35,11 +35,11 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
             throw new IllegalArgumentException("origin must not be null");
         }
         this.origin = origin;
-        
+
         if (destination == null) {
             throw new IllegalArgumentException("destination must not be null");
         }
-        this.destination= destination;
+        this.destination = destination;
         if (departureTime == null) {
             throw new IllegalArgumentException("departureTime must not be null");
         }
@@ -50,19 +50,18 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
         this.arrivalTime = arrivalTime;
 
         if (basePrice < 0) {
-        throw new IllegalArgumentException("basePrice must not be negative");
+            throw new IllegalArgumentException("basePrice must not be negative");
         }
         this.basePrice = basePrice;
 
         if (status == null) {
             this.status = FlightStatus.SCHEDULED;
-        } 
-        else {
+        } else {
             this.status = status;
         }
-    
+
     }
-    
+
     @Override
     public abstract double calculatePrice();
 
@@ -77,7 +76,7 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
             seats.add(s);
         }
     }
-    
+
     public List<Seat> findAvailableSeats() {
         List<Seat> availableSeats = new ArrayList<>();
         for (Seat seat : seats) {
@@ -87,15 +86,15 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
         }
         return availableSeats;
     }
-    
-        @Override
+
+    @Override
     public int compareTo(Flight other) {
         if (other == null) {
             throw new IllegalArgumentException("Other flight cannot be null");
         }
         return this.flightNumber.compareTo(other.flightNumber);
     }
-    
+
     @Override
     public String toString() {
         return "[" + getFlightType() + "] " + flightNumber
@@ -111,8 +110,7 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
     }
 
     public void setFlightNumber(String flightNumber) {
-        if(flightNumber == null)
-        {
+        if (flightNumber == null) {
             throw new IllegalArgumentException("flightNumber must not be null");
         }
         this.flightNumber = flightNumber;
@@ -139,7 +137,7 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
     }
 
     public void setDepartureTime(LocalDateTime departureTime) {
-       this.departureTime = departureTime;
+        this.departureTime = departureTime;
     }
 
     public LocalDateTime getArrivalTime() {
@@ -147,7 +145,7 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
     }
 
     public void setArrivalTime(LocalDateTime arrivalTime) {
-         this.arrivalTime = arrivalTime;
+        this.arrivalTime = arrivalTime;
     }
 
     public double getBasePrice() {
@@ -167,25 +165,18 @@ public abstract class Flight implements Comparable<Flight> ,Priceable{
 
     public void setStatus(FlightStatus status) {
         if (status == null) {
-               this.status = FlightStatus.SCHEDULED;
-           } 
-        else {
-               this.status = status;
+            this.status = FlightStatus.SCHEDULED;
+        } else {
+            this.status = status;
         }
     }
-    
+
     public List<Seat> getSeats() {
-    return seats;
+        return seats;
     }
-    
+
     public double getPrice() {
         return calculatePrice();
     }
 
 }
-    
-    
-    
-    
-    
-
