@@ -17,6 +17,7 @@ public class Booking implements Cancellable {
     private Flight flight;
     private Seat seat;
 
+    // -------------------- Constructor---------------------------
     public Booking(String bookingId, Passenger passenger, Flight flight, Seat seat) {
         if (bookingId == null || bookingId.isBlank()) {
             throw new IllegalArgumentException("Booking ID cannot be empty");
@@ -29,6 +30,32 @@ public class Booking implements Cancellable {
         this.status = BookingStatus.PENDING;
     }
 
+    // -------------------- Getters ---------------------------
+    public String getBookingId() {
+        return bookingId;
+    }
+
+    public ZonedDateTime getBookingDate() {
+        return bookingDate;
+    }
+
+    public BookingStatus getStatus() {
+        return status;
+    }
+
+    public Passenger getPassenger() {
+        return passenger;
+    }
+
+    public Flight getFlight() {
+        return flight;
+    }
+
+    public Seat getSeat() {
+        return seat;
+    }
+
+    // -------------------Methods-----------------------
     public String getBookingInfo() {
         return "Booking ID: " + bookingId + "\n" +
                 "Booking Date: " + bookingDate + "\n" +
