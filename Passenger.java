@@ -1,3 +1,14 @@
+
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.airlinereservationsystem;
+
+/**
+ *
+ * @author SATELITE
+ */
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,11 +50,14 @@ public void earnPoints(int points) {
         frequentFlyerPoints += points;
     }
 
-    public int getFrequentFlyerPoints() {
+  /* public int getFrequentFlyerPoints() {
          if (points < 0)
             throw new IllegalArgumentException("Frequent Flyer Points cannot be negative");
         return frequentFlyerPoints;
-    }
+    }*/
+public int getFrequentFlyerPoints() {
+    return frequentFlyerPoints;
+}
 
     
     public List<Booking> getBookings() {
@@ -55,6 +69,12 @@ public void earnPoints(int points) {
         return super.toString() + ", points=" + frequentFlyerPoints
                 + ", bookings=" + bookings.size();
     }
+    // دي حاجة علشان تبان في  main 
+    public String getTier() {
+    if (frequentFlyerPoints >= 5000) return "Gold";
+    if (frequentFlyerPoints >= 1000) return "Silver";
+    return "Standard";
+} 
 
 
 
