@@ -1,3 +1,13 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.airlinereservationsystem;
+
+/**
+ *
+ * @author SATELITE
+ */
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -60,7 +70,7 @@ public class Booking implements Cancellable {
                 "Seat: " + seat;
     }
 
-    public BookingResult confirm() {
+  /*  public BookingResult confirm() {
         if (status == BookingStatus.PENDING) {
             status = BookingStatus.CONFIRMED;
             return new BookingResult(true, "Booking confirmed successfully.");
@@ -69,7 +79,22 @@ public class Booking implements Cancellable {
         } else {
             return new BookingResult(false, "Booking cannot be confirmed. Current status: " + status);
         }
+    }*/
+    // غيرتها علشان كدة هي بس بتغير ال  statues بتاعت الكرسي بس من غير ما تحجزة فعليا 
+    // و كدة بتخلي اتنين ينفع يحجزة نفس الكرسي عادي
+    // المفروض دي حاجة جديدة صلحتها و عملت الclass الجديد seatUnailable 
+    public BookingResult confirm() {
+    if (status != BookingStatus.PENDING) {
+        return new BookingResult(false, "Booking cannot be confirmed. Current status: " + status);
     }
+    try {
+        seat.reserve();
+        status = BookingStatus.CONFIRMED;
+        return new BookingResult(true, "Booking confirmed successfully.");
+    } catch (SeatUnavailableException e) {
+        return new BookingResult(false, e.getMessage());
+    }
+}
 
     public boolean isCancellable() {
         if (status == BookingStatus.PENDING)
@@ -95,7 +120,12 @@ public class Booking implements Cancellable {
         }
     }
 
-    public double calculateTotal() {
+  /*public double calculateTotal() {
         return seat.calculatePrice() + flight.calculatePrice();
-    }
+    }*/
+    // غيرتها علشان يبقى ال discount بتاع  points شغال وده بيضبط عند malak 
+    public double calculateTotal() {
+    double total = seat.calculatePrice() + flight.calculatePrice();
+    return total * (1 - passenger.getDiscountRate());
+}
 }
