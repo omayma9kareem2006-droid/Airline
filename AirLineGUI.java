@@ -1,0 +1,1115 @@
+package com.mycompany.airlinereservationsystem;
+
+import java.lang.reflect.Method;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundImage;
+import javafx.scene.layout.BackgroundPosition;
+import javafx.scene.layout.BackgroundRepeat;
+import javafx.scene.layout.BackgroundSize;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+public class AirLineGUI {
+
+    private final ReservationSystem system;
+    private Stage primaryStage;
+    private Passenger currentPassenger;
+    private String activeSortLabel = "Default";
+
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("dd MMM, HH:mm");
+
+    public AirLineGUI(ReservationSystem system) {
+        this.system = system;
+    }
+
+    public void start(Stage stage) {
+        this.primaryStage = stage;
+        stage.setTitle(Assets.APP_TITLE);
+        showWelcomeScene();
+        stage.setMinWidth(920);
+        stage.setMinHeight(640);
+        stage.setWidth(1060);
+        stage.setHeight(700);
+        stage.show();
+    }
+
+    private String formatPassengerHeader(Passenger p) {
+        return Assets.ICON_PASSENGER + "  " + p.getName()
+                + "   •   ID: " + p.getPersonId()
+                + "   •   " + Assets.ICON_STAR + " " + p.getFrequentFlyerPoints() + " pts"
+                + "   •   Tier: " + p.getTier();
+    }
+
+    // ==================== 1. WELCOME SCREEN ====================
+    private void showWelcomeScene() {
+        BorderPane root = new BorderPane();
+        applyBackground(root);
+
+        VBox header = new VBox(8);
+        header.setAlignment(Pos.CENTER);
+        header.setPadding(new Insets(42, 24, 16, 24));
+
+        ImageView logoView = Assets.view(Assets.IMG_LOGO, 78);
+        if (logoView != null) {
+            header.getChildren().add(logoView);
+        } else {
+            Label iconLbl = new Label(Assets.ICON_LOGO);
+            iconLbl.setStyle(
+                    "-fx-font-size: 34px;"
+                    + "-fx-text-fill: #fbbf24;"
+                    + "-fx-background-color: rgba(15, 23, 42, 0.80);"
+                    + "-fx-padding: 14 20;"
+                    + "-fx-background-radius: 20;"
+            );
+            header.getChildren().add(iconLbl);
+        }
+
+        Label titleLbl = new Label(Assets.APP_TITLE);
+        titleLbl.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+
+        Label tagLbl = new Label(Assets.APP_TAGLINE);
+        tagLbl.setStyle("-fx-font-size: 14px; -fx-text-fill: #e2e8f0;");
+
+        Label promptLbl = new Label("Select your access mode to continue");
+        promptLbl.setStyle(
+                "-fx-font-size: 12px;"
+                + "-fx-font-weight: bold;"
+                + "-fx-text-fill: #fbbf24;"
+                + "-fx-background-color: rgba(15, 23, 42, 0.78);"
+                + "-fx-padding: 5 14;"
+                + "-fx-background-radius: 20;"
+        );
+
+        header.getChildren().addAll(titleLbl, tagLbl, promptLbl);
+
+        VBox passengerCard = createRoleCard(
+                Assets.IMG_PASSENGER,
+                Assets.ICON_PASSENGER,
+                "Passenger Mode",
+                "Search flights, pick available seats, manage bookings & track loyalty points.",
+                "Enter as Passenger",
+                this::showPassengerLoginScene
+        );
+
+        VBox staffCard = createRoleCard(
+                Assets.IMG_STAFF,
+                Assets.ICON_STAFF,
+                "Staff / Admin Mode",
+                "Add new domestic flights to airlines and inspect system flights & bookings.",
+                "Enter as Staff",
+                this::showStaffLoginScene
+        );
+
+        HBox cardsBox = new HBox(28, passengerCard, staffCard);
+        cardsBox.setAlignment(Pos.CENTER);
+        cardsBox.setPadding(new Insets(18, 24, 36, 24));
+
+        root.setTop(header);
+        root.setCenter(cardsBox);
+
+        primaryStage.setScene(new Scene(root));
+    }
+
+    private VBox createRoleCard(String imgName, String fallbackIcon, String title, String desc, String ctaText, Runnable action) {
+        VBox card = new VBox(14);
+        card.setAlignment(Pos.CENTER);
+        card.setPadding(new Insets(28));
+        card.setPrefWidth(365);
+        card.setMaxWidth(385);
+
+        String baseStyle =
+                "-fx-background-color: rgba(15, 23, 42, 0.88);"
+                + "-fx-background-radius: 20;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 20;"
+                + "-fx-border-width: 1;";
+
+        String hoverStyle =
+                "-fx-background-color: rgba(15, 23, 42, 0.95);"
+                + "-fx-background-radius: 20;"
+                + "-fx-border-color: rgba(251, 191, 36, 0.7);"
+                + "-fx-border-radius: 20;"
+                + "-fx-border-width: 1.5;";
+
+        card.setStyle(baseStyle);
+        card.setOnMouseEntered(e -> card.setStyle(hoverStyle));
+        card.setOnMouseExited(e -> card.setStyle(baseStyle));
+
+        ImageView iv = Assets.view(imgName, 76);
+        if (iv != null) {
+            card.getChildren().add(iv);
+        } else {
+            Label ic = new Label(fallbackIcon);
+            ic.setAlignment(Pos.CENTER);
+            ic.setMinSize(60, 60);
+            ic.setStyle(
+                    "-fx-font-size: 28px;"
+                    + "-fx-text-fill: #fbbf24;"
+                    + "-fx-background-color: rgba(251, 191, 36, 0.14);"
+                    + "-fx-background-radius: 30;"
+            );
+            card.getChildren().add(ic);
+        }
+
+        Label t = new Label(title);
+        t.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+
+        Label d = new Label(desc);
+        d.setStyle("-fx-font-size: 13px; -fx-text-fill: #cbd5e1; -fx-text-alignment: center;");
+        d.setWrapText(true);
+        d.setMaxWidth(300);
+
+        Button btn = new Button(ctaText);
+        btn.setMaxWidth(240);
+        btn.setStyle(
+                "-fx-background-color: #eab308;"
+                + "-fx-text-fill: #0f172a;"
+                + "-fx-font-weight: bold;"
+                + "-fx-font-size: 13px;"
+                + "-fx-padding: 10 22;"
+                + "-fx-background-radius: 10;"
+                + "-fx-cursor: hand;"
+        );
+        btn.setOnAction(e -> action.run());
+
+        card.getChildren().addAll(t, d, btn);
+        return card;
+    }
+
+    // ==================== 2. PASSENGER LOGIN / REGISTER ====================
+    private void showPassengerLoginScene() {
+        BorderPane root = new BorderPane();
+        applyBackground(root);
+
+        VBox box = new VBox(12);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setPadding(new Insets(32));
+        box.setMaxWidth(450);
+        box.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.92);"
+                + "-fx-background-radius: 20;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 20;"
+                + "-fx-border-width: 1;"
+        );
+
+        Label title = new Label(Assets.ICON_PASSENGER + "  Passenger Login / Register");
+        title.setStyle("-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+
+        Label subtitle = new Label("Sign in with an existing ID (e.g. P1001) or create a new passenger profile.");
+        subtitle.setStyle("-fx-font-size: 12px; -fx-text-fill: #94a3b8;");
+        subtitle.setWrapText(true);
+
+        TextField idField = createDarkField("Passenger ID (e.g. P1001 or P1005)");
+        TextField nameField = createDarkField("Full Name (letters & spaces, new passenger)");
+        TextField passportField = createDarkField("Passport Number (new passenger)");
+        TextField dobField = createDarkField("Date of Birth YYYY-MM-DD (default 2002-01-01)");
+
+        Button loginBtn = new Button(Assets.ICON_LOGIN + "  Continue");
+        loginBtn.setMaxWidth(Double.MAX_VALUE);
+        loginBtn.setStyle(
+                "-fx-background-color: #eab308;"
+                + "-fx-text-fill: #0f172a;"
+                + "-fx-font-weight: bold;"
+                + "-fx-font-size: 13px;"
+                + "-fx-padding: 10 16;"
+                + "-fx-background-radius: 10;"
+                + "-fx-cursor: hand;"
+        );
+        loginBtn.setOnAction(e -> {
+            String id = idField.getText().trim();
+            if (id.isEmpty()) {
+                showError("Please enter a Passenger ID.");
+                return;
+            }
+            Passenger existing = system.findPassengerById(id);
+            if (existing != null) {
+                currentPassenger = existing;
+                showPassengerDashboard();
+                return;
+            }
+            if (!id.matches("P\\d{4}")) {
+                showError("New Passenger ID must follow format P followed by 4 digits (e.g. P1005).");
+                return;
+            }
+            String name = nameField.getText().trim();
+            String passport = passportField.getText().trim();
+            String dobText = dobField.getText().trim();
+
+            if (name.isEmpty() || passport.isEmpty()) {
+                showError("Please enter Name and Passport Number for new registration.");
+                return;
+            }
+
+            LocalDate dob;
+            try {
+                dob = dobText.isEmpty() ? LocalDate.of(2002, 1, 1) : LocalDate.parse(dobText);
+            } catch (DateTimeParseException dtpe) {
+                showError("Invalid date format. Use YYYY-MM-DD (e.g. 2002-05-15).");
+                return;
+            }
+
+            try {
+                Passenger created = new Passenger(id, name, passport, dob, 0);
+                system.registerPassenger(created);
+                currentPassenger = created;
+                showInfo("Registered passenger " + created.getName() + " (" + created.getPersonId() + ").");
+                showPassengerDashboard();
+            } catch (Exception ex) {
+                showError(ex.getMessage());
+            }
+        });
+
+        Button backBtn = new Button(Assets.ICON_BACK + "  Back to Welcome");
+        backBtn.setMaxWidth(Double.MAX_VALUE);
+        backBtn.setStyle(
+                "-fx-background-color: rgba(255, 255, 255, 0.08);"
+                + "-fx-text-fill: #e2e8f0;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 9 16;"
+                + "-fx-background-radius: 10;"
+                + "-fx-cursor: hand;"
+        );
+        backBtn.setOnAction(e -> showWelcomeScene());
+
+        box.getChildren().addAll(title, subtitle, idField, nameField, passportField, dobField, loginBtn, backBtn);
+
+        VBox centerWrapper = new VBox(box);
+        centerWrapper.setAlignment(Pos.CENTER);
+        centerWrapper.setPadding(new Insets(24));
+        root.setCenter(centerWrapper);
+
+        primaryStage.setScene(new Scene(root));
+    }
+
+    // ==================== 3. PASSENGER DASHBOARD ====================
+    private void showPassengerDashboard() {
+        BorderPane root = new BorderPane();
+        applyBackground(root);
+
+        Label infoLbl = new Label(formatPassengerHeader(currentPassenger));
+        infoLbl.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 14px; -fx-font-weight: bold;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button logoutBtn = new Button(Assets.ICON_LOGOUT + "  Switch Mode");
+        logoutBtn.setStyle(
+                "-fx-background-color: rgba(251, 191, 36, 0.16);"
+                + "-fx-text-fill: #fbbf24;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 7 14;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        logoutBtn.setOnAction(e -> {
+            currentPassenger = null;
+            showWelcomeScene();
+        });
+
+        HBox topBar = new HBox(12, infoLbl, spacer, logoutBtn);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(12, 22, 12, 22));
+        topBar.setStyle("-fx-background-color: rgba(15, 23, 42, 0.94);");
+        root.setTop(topBar);
+
+        TabPane tabs = new TabPane();
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+        Tab searchTab = new Tab(Assets.ICON_SEARCH + "  Search & Book", createSearchAndBookPane(infoLbl));
+        Tab bookingsTab = new Tab(Assets.ICON_BOOKINGS + "  My Bookings", createMyBookingsPane(infoLbl));
+
+        tabs.getTabs().addAll(searchTab, bookingsTab);
+        root.setCenter(tabs);
+
+        primaryStage.setScene(new Scene(root));
+    }
+
+    private VBox createSearchAndBookPane(Label passengerHeaderLbl) {
+        VBox pane = new VBox(14);
+        pane.setPadding(new Insets(20));
+        pane.setStyle("-fx-background-color: rgba(15, 23, 42, 0.78);");
+
+        TextField fromField = createDarkField("From (Origin)");
+        fromField.setPrefWidth(175);
+
+        TextField toField = createDarkField("To (Destination)");
+        toField.setPrefWidth(175);
+
+        Button searchBtn = new Button(Assets.ICON_SEARCH + "  Search");
+        searchBtn.setStyle(
+                "-fx-background-color: #eab308;"
+                + "-fx-text-fill: #0f172a;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 8 16;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+
+        Button showAllBtn = new Button("All Flights");
+        showAllBtn.setStyle(
+                "-fx-background-color: rgba(255, 255, 255, 0.12);"
+                + "-fx-text-fill: #f8fafc;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 8 15;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Label sortBadge = new Label("Sorted by: " + activeSortLabel);
+        sortBadge.setStyle(
+                "-fx-text-fill: #e2e8f0;"
+                + "-fx-font-size: 12px;"
+                + "-fx-font-weight: bold;"
+                + "-fx-background-color: rgba(30, 41, 59, 0.92);"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 20;"
+                + "-fx-background-radius: 20;"
+                + "-fx-padding: 6 12;"
+        );
+
+        Button sortBtn = new Button("Sort");
+        sortBtn.setStyle(
+                "-fx-background-color: #1e293b;"
+                + "-fx-text-fill: #fbbf24;"
+                + "-fx-border-color: rgba(251, 191, 36, 0.45);"
+                + "-fx-border-radius: 8;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 8 16;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+
+        HBox filterBar = new HBox(10, fromField, toField, searchBtn, showAllBtn, spacer, sortBadge, sortBtn);
+        filterBar.setAlignment(Pos.CENTER_LEFT);
+
+        ListView<Flight> flightList = new ListView<>();
+        flightList.getItems().setAll(system.getFlights());
+        flightList.setPrefHeight(310);
+        flightList.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.90);"
+                + "-fx-control-inner-background: rgba(15, 23, 42, 0.90);"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.12);"
+                + "-fx-border-radius: 14;"
+        );
+
+        flightList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Flight item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    String depStr = item.getDepartureTime() != null ? item.getDepartureTime().format(TIME_FMT) : "N/A";
+                    String arrStr = item.getArrivalTime() != null ? item.getArrivalTime().format(TIME_FMT) : "N/A";
+
+                    Label mainLine = new Label("[" + item.getFlightType() + "]  " + item.getFlightNumber()
+                            + "  •  " + item.getOrigin() + "  →  " + item.getDestination());
+                    mainLine.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #f8fafc;");
+
+                    Label subLine = new Label("Dep: " + depStr + "   |   Arr: " + arrStr
+                            + "   |   Status: " + item.getStatus()
+                            + "   |   Fare: " + Assets.CURRENCY + String.format("%.2f", item.calculatePrice()));
+                    subLine.setStyle("-fx-font-size: 11px; -fx-text-fill: #94a3b8;");
+
+                    VBox cellBox = new VBox(3, mainLine, subLine);
+                    cellBox.setPadding(new Insets(7, 10, 7, 10));
+                    setGraphic(cellBox);
+                    setStyle("-fx-background-color: transparent; -fx-border-color: rgba(255,255,255,0.06); -fx-border-width: 0 0 1 0;");
+                }
+            }
+        });
+
+        ComboBox<Seat> seatCombo = new ComboBox<>();
+        seatCombo.setPromptText("Select Available Seat");
+        seatCombo.setPrefWidth(220);
+        seatCombo.setStyle(
+                "-fx-background-color: #1e293b;"
+                + "-fx-text-fill: #f8fafc;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.16);"
+                + "-fx-border-radius: 8;"
+                + "-fx-background-radius: 8;"
+        );
+
+        Label selectedSummaryLbl = new Label("Select a flight above to load its available seats.");
+        selectedSummaryLbl.setStyle("-fx-text-fill: #e2e8f0; -fx-font-weight: bold; -fx-font-size: 12px;");
+
+        flightList.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            seatCombo.getItems().clear();
+            seatCombo.setValue(null);
+            if (newVal != null) {
+                int availableCount = 0;
+                for (Seat s : newVal.getSeats()) {
+                    if (s.isAvailable()) {
+                        seatCombo.getItems().add(s);
+                        availableCount++;
+                    }
+                }
+                selectedSummaryLbl.setText(newVal.getFlightNumber()
+                        + " (" + newVal.getOrigin() + " → " + newVal.getDestination() + ")"
+                        + "  •  Available Seats: " + availableCount
+                        + "  •  Fare: " + Assets.CURRENCY + String.format("%.2f", newVal.calculatePrice()));
+            } else {
+                selectedSummaryLbl.setText("Select a flight above to load its available seats.");
+            }
+        });
+
+        searchBtn.setOnAction(e -> {
+            List<Flight> found = system.searchFlights(fromField.getText(), toField.getText());
+            flightList.getItems().setAll(found);
+        });
+
+        showAllBtn.setOnAction(e -> flightList.getItems().setAll(system.getFlights()));
+        sortBtn.setOnAction(e -> openSortMenu(flightList, sortBadge));
+
+        Button bookBtn = new Button(Assets.ICON_CHECK + "  Book Selected Seat");
+        bookBtn.setStyle(
+                "-fx-background-color: #16a34a;"
+                + "-fx-text-fill: #ffffff;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 9 18;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        bookBtn.setOnAction(e -> {
+            Flight selectedFlight = flightList.getSelectionModel().getSelectedItem();
+            Seat selectedSeat = seatCombo.getValue();
+            if (selectedFlight == null || selectedSeat == null) {
+                showError("Please select both a flight and an available seat.");
+                return;
+            }
+            try {
+                Booking bk = system.createBooking(currentPassenger, selectedFlight, selectedSeat);
+                seatCombo.getItems().remove(selectedSeat);
+                seatCombo.setValue(null);
+                passengerHeaderLbl.setText(formatPassengerHeader(currentPassenger));
+                showInfo("Booking confirmed! ID: " + invokeString(bk, "getBookingId", "getId", "N/A")
+                        + " | Total: " + Assets.CURRENCY + String.format("%.2f", invokeDouble(bk, "calculateTotal", 0.0)));
+            } catch (Exception ex) {
+                showError(ex.getMessage());
+            }
+        });
+
+        VBox bookingCard = new VBox(10);
+        bookingCard.setPadding(new Insets(16));
+        bookingCard.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.92);"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.12);"
+                + "-fx-border-radius: 14;"
+        );
+
+        HBox bookRow = new HBox(12, seatCombo, bookBtn);
+        bookRow.setAlignment(Pos.CENTER_LEFT);
+        bookingCard.getChildren().addAll(selectedSummaryLbl, bookRow);
+
+        pane.getChildren().addAll(filterBar, flightList, bookingCard);
+        return pane;
+    }
+
+    // ==================== PROFESSIONAL SORT MENU ====================
+    private void openSortMenu(ListView<Flight> targetList, Label sortBadge) {
+        Stage menuStage = new Stage();
+        menuStage.initOwner(primaryStage);
+        menuStage.initModality(Modality.APPLICATION_MODAL);
+        menuStage.initStyle(StageStyle.TRANSPARENT);
+
+        VBox sheet = new VBox(8);
+        sheet.setPadding(new Insets(20));
+        sheet.setPrefWidth(375);
+        sheet.setStyle(
+                "-fx-background-color: #0f172a;"
+                + "-fx-background-radius: 18;"
+                + "-fx-border-color: rgba(251, 191, 36, 0.5);"
+                + "-fx-border-radius: 18;"
+                + "-fx-border-width: 1.2;"
+        );
+
+        Label title = new Label("Sort Flights");
+        title.setStyle("-fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold;");
+
+        Label subtitle = new Label("Choose how flights are ordered in the list");
+        subtitle.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+
+        VBox headerBox = new VBox(2, title, subtitle);
+        headerBox.setPadding(new Insets(0, 0, 8, 4));
+
+        Button defaultOpt = createSortOption(
+                Assets.ICON_FLIGHTS,
+                "Default",
+                "Standard system order (compareTo)",
+                "Default".equals(activeSortLabel),
+                () -> {
+                    activeSortLabel = "Default";
+                    targetList.getItems().setAll(system.sortedFlights());
+                    sortBadge.setText("Sorted by: " + activeSortLabel);
+                    menuStage.close();
+                }
+        );
+
+        Button lowToHighOpt = createSortOption(
+                Assets.CURRENCY,
+                "Price: Low to High",
+                "Cheapest flights shown first",
+                "Price: Low to High".equals(activeSortLabel),
+                () -> {
+                    activeSortLabel = "Price: Low to High";
+                    targetList.getItems().setAll(
+                            system.sortedFlights(Comparator.comparingDouble(Flight::calculatePrice))
+                    );
+                    sortBadge.setText("Sorted by: " + activeSortLabel);
+                    menuStage.close();
+                }
+        );
+
+        Button highToLowOpt = createSortOption(
+                Assets.CURRENCY,
+                "Price: High to Low",
+                "Highest fare flights shown first",
+                "Price: High to Low".equals(activeSortLabel),
+                () -> {
+                    activeSortLabel = "Price: High to Low";
+                    targetList.getItems().setAll(
+                            system.sortedFlights(Comparator.comparingDouble(Flight::calculatePrice).reversed())
+                    );
+                    sortBadge.setText("Sorted by: " + activeSortLabel);
+                    menuStage.close();
+                }
+        );
+
+        Button cancelBtn = new Button("Close");
+        cancelBtn.setMaxWidth(Double.MAX_VALUE);
+        cancelBtn.setStyle(
+                "-fx-background-color: rgba(255, 255, 255, 0.08);"
+                + "-fx-text-fill: #e2e8f0;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 9;"
+                + "-fx-background-radius: 10;"
+                + "-fx-cursor: hand;"
+        );
+        cancelBtn.setOnAction(e -> menuStage.close());
+
+        sheet.getChildren().addAll(headerBox, defaultOpt, lowToHighOpt, highToLowOpt, cancelBtn);
+
+        Scene scene = new Scene(sheet);
+        scene.setFill(Color.TRANSPARENT);
+        menuStage.setScene(scene);
+        menuStage.showAndWait();
+    }
+
+    private Button createSortOption(String iconStr, String labelStr, String descStr, boolean selected, Runnable action) {
+        Label icon = new Label(iconStr);
+        icon.setAlignment(Pos.CENTER);
+        icon.setMinSize(36, 36);
+        icon.setStyle(
+                "-fx-background-color: rgba(251, 191, 36, 0.15);"
+                + "-fx-text-fill: #fbbf24;"
+                + "-fx-font-weight: bold;"
+                + "-fx-font-size: 14px;"
+                + "-fx-background-radius: 18;"
+        );
+
+        Label nameLbl = new Label(labelStr);
+        nameLbl.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 13px; -fx-font-weight: bold;");
+
+        Label descLbl = new Label(descStr);
+        descLbl.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+
+        VBox textCol = new VBox(2, nameLbl, descLbl);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Label checkLbl = new Label(selected ? "✓" : "");
+        checkLbl.setStyle("-fx-text-fill: #fbbf24; -fx-font-size: 15px; -fx-font-weight: bold;");
+
+        HBox row = new HBox(12, icon, textCol, spacer, checkLbl);
+        row.setAlignment(Pos.CENTER_LEFT);
+
+        String normalBg = selected
+                ? "-fx-background-color: rgba(251, 191, 36, 0.14); -fx-padding: 8 12; -fx-background-radius: 12; -fx-cursor: hand;"
+                : "-fx-background-color: transparent; -fx-padding: 8 12; -fx-background-radius: 12; -fx-cursor: hand;";
+
+        String hoverBg = "-fx-background-color: rgba(255, 255, 255, 0.08); -fx-padding: 8 12; -fx-background-radius: 12; -fx-cursor: hand;";
+
+        Button btn = new Button();
+        btn.setGraphic(row);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        btn.setAlignment(Pos.CENTER_LEFT);
+        btn.setStyle(normalBg);
+        btn.setOnMouseEntered(e -> btn.setStyle(hoverBg));
+        btn.setOnMouseExited(e -> btn.setStyle(normalBg));
+        btn.setOnAction(e -> action.run());
+
+        return btn;
+    }
+
+    // ==================== MY BOOKINGS & CANCEL ====================
+    private VBox createMyBookingsPane(Label passengerHeaderLbl) {
+        VBox pane = new VBox(12);
+        pane.setPadding(new Insets(20));
+        pane.setStyle("-fx-background-color: rgba(15, 23, 42, 0.78);");
+
+        ListView<Booking> bookingsView = new ListView<>();
+        bookingsView.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.90);"
+                + "-fx-control-inner-background: rgba(15, 23, 42, 0.90);"
+                + "-fx-background-radius: 14;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.12);"
+                + "-fx-border-radius: 14;"
+        );
+
+        bookingsView.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Booking item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setGraphic(null);
+                    setStyle("-fx-background-color: transparent;");
+                } else {
+                    String bId = invokeString(item, "getBookingId", "getId", "N/A");
+                    Object flObj = invokeObj(item, "getFlight");
+                    Object stObj = invokeObj(item, "getSeat");
+                    String flNum = flObj != null ? invokeString(flObj, "getFlightNumber", "toString", "N/A") : "N/A";
+                    String seatNum = stObj != null ? invokeString(stObj, "getSeatNumber", "toString", "N/A") : "N/A";
+                    String statusStr = invokeString(item, "getStatus", "getBookingStatus", "ACTIVE");
+                    double totalVal = invokeDouble(item, "calculateTotal", 0.0);
+
+                    Label title = new Label("Booking #" + bId
+                            + "  •  Flight: " + flNum
+                            + "  •  Seat: " + seatNum);
+                    title.setStyle("-fx-text-fill: #f8fafc; -fx-font-weight: bold; -fx-font-size: 13px;");
+
+                    Label details = new Label("Status: " + statusStr
+                            + "   |   Total: " + Assets.CURRENCY + String.format("%.2f", totalVal));
+                    details.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+
+                    VBox box = new VBox(3, title, details);
+                    box.setPadding(new Insets(7, 10, 7, 10));
+                    setGraphic(box);
+                    setStyle("-fx-background-color: transparent; -fx-border-color: rgba(255,255,255,0.06); -fx-border-width: 0 0 1 0;");
+                }
+            }
+        });
+
+        Runnable refresh = () -> {
+            List<Booking> list = new ArrayList<>();
+            try {
+                List<Booking> pBookings = currentPassenger.getBookings();
+                if (pBookings != null && !pBookings.isEmpty()) {
+                    list.addAll(pBookings);
+                }
+            } catch (Exception ignored) {
+            }
+
+            if (list.isEmpty()) {
+                try {
+                    for (Booking b : system.getBookings()) {
+                        Object pObj = invokeObj(b, "getPassenger");
+                        if (pObj != null) {
+                            String pId = invokeString(pObj, "getPersonId", "getId", "");
+                            if (pId.equals(currentPassenger.getPersonId())) {
+                                list.add(b);
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+
+            bookingsView.getItems().setAll(list);
+        };
+        refresh.run();
+
+        Button refreshBtn = new Button("Refresh");
+        refreshBtn.setStyle(
+                "-fx-background-color: rgba(255, 255, 255, 0.12);"
+                + "-fx-text-fill: #f8fafc;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 8 15;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        refreshBtn.setOnAction(e -> refresh.run());
+
+        Button cancelBtn = new Button(Assets.ICON_CANCEL + "  Cancel Selected Booking");
+        cancelBtn.setStyle(
+                "-fx-background-color: #dc2626;"
+                + "-fx-text-fill: #ffffff;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 8 16;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        cancelBtn.setOnAction(e -> {
+            Booking selected = bookingsView.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                showError("Please select a booking to cancel.");
+                return;
+            }
+            String bId = invokeString(selected, "getBookingId", "getId", "");
+            BookingResult res = system.cancelBooking(bId);
+            if (res.isSuccess()) {
+                refresh.run();
+                passengerHeaderLbl.setText(formatPassengerHeader(currentPassenger));
+                showInfo(res.getMessage());
+            } else {
+                showError(res.getMessage());
+            }
+        });
+
+        HBox actions = new HBox(10, refreshBtn, cancelBtn);
+        pane.getChildren().addAll(actions, bookingsView);
+        return pane;
+    }
+
+    // ==================== 4. STAFF LOGIN & DASHBOARD ====================
+    private void showStaffLoginScene() {
+        BorderPane root = new BorderPane();
+        applyBackground(root);
+
+        VBox box = new VBox(14);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setPadding(new Insets(32));
+        box.setMaxWidth(400);
+        box.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.92);"
+                + "-fx-background-radius: 20;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 20;"
+                + "-fx-border-width: 1;"
+        );
+
+        Label title = new Label(Assets.ICON_STAFF + "  Staff / Admin Access");
+        title.setStyle("-fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+
+        Label subtitle = new Label("Enter your staff access code to manage flights and view system records.");
+        subtitle.setStyle("-fx-font-size: 12px; -fx-text-fill: #94a3b8;");
+        subtitle.setWrapText(true);
+
+        PasswordField codeField = new PasswordField();
+        codeField.setPromptText("Enter Staff Code");
+        codeField.setStyle(
+                "-fx-background-color: #1e293b;"
+                + "-fx-text-fill: #f8fafc;"
+                + "-fx-prompt-text-fill: #94a3b8;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 8;"
+                + "-fx-background-radius: 8;"
+                + "-fx-padding: 9 12;"
+        );
+
+        Button enterBtn = new Button(Assets.ICON_LOGIN + "  Enter Dashboard");
+        enterBtn.setMaxWidth(Double.MAX_VALUE);
+        enterBtn.setStyle(
+                "-fx-background-color: #eab308;"
+                + "-fx-text-fill: #0f172a;"
+                + "-fx-font-weight: bold;"
+                + "-fx-font-size: 13px;"
+                + "-fx-padding: 10 16;"
+                + "-fx-background-radius: 10;"
+                + "-fx-cursor: hand;"
+        );
+        enterBtn.setOnAction(e -> {
+            if (Assets.STAFF_CODE.equals(codeField.getText())) {
+                showStaffDashboard();
+            } else {
+                showError("Invalid staff code.");
+            }
+        });
+
+        Button backBtn = new Button(Assets.ICON_BACK + "  Back to Welcome");
+        backBtn.setMaxWidth(Double.MAX_VALUE);
+        backBtn.setStyle(
+                "-fx-background-color: rgba(255, 255, 255, 0.08);"
+                + "-fx-text-fill: #e2e8f0;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 9 16;"
+                + "-fx-background-radius: 10;"
+                + "-fx-cursor: hand;"
+        );
+        backBtn.setOnAction(e -> showWelcomeScene());
+
+        box.getChildren().addAll(title, subtitle, codeField, enterBtn, backBtn);
+
+        VBox wrapper = new VBox(box);
+        wrapper.setAlignment(Pos.CENTER);
+        wrapper.setPadding(new Insets(24));
+        root.setCenter(wrapper);
+
+        primaryStage.setScene(new Scene(root));
+    }
+
+    private void showStaffDashboard() {
+        BorderPane root = new BorderPane();
+        applyBackground(root);
+
+        Label header = new Label(Assets.ICON_STAFF + "  Staff / Admin Operations");
+        header.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 15px; -fx-font-weight: bold;");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button backBtn = new Button(Assets.ICON_LOGOUT + "  Switch Mode");
+        backBtn.setStyle(
+                "-fx-background-color: rgba(251, 191, 36, 0.16);"
+                + "-fx-text-fill: #fbbf24;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 7 14;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        backBtn.setOnAction(e -> showWelcomeScene());
+
+        HBox top = new HBox(12, header, spacer, backBtn);
+        top.setAlignment(Pos.CENTER_LEFT);
+        top.setPadding(new Insets(12, 22, 12, 22));
+        top.setStyle("-fx-background-color: rgba(15, 23, 42, 0.94);");
+        root.setTop(top);
+
+        TabPane tabs = new TabPane();
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+        Tab addFlightTab = new Tab(Assets.ICON_ADD + "  Add Flight", createAddFlightPane());
+        Tab overviewTab = new Tab(Assets.ICON_BOOKINGS + "  System Overview", createOverviewPane());
+
+        tabs.getTabs().addAll(addFlightTab, overviewTab);
+        root.setCenter(tabs);
+
+        primaryStage.setScene(new Scene(root));
+    }
+
+    private VBox createAddFlightPane() {
+        VBox container = new VBox(12);
+        container.setPadding(new Insets(24));
+        container.setStyle("-fx-background-color: rgba(15, 23, 42, 0.78);");
+
+        VBox formCard = new VBox(11);
+        formCard.setPadding(new Insets(22));
+        formCard.setMaxWidth(460);
+        formCard.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.92);"
+                + "-fx-background-radius: 16;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 16;"
+        );
+
+        Label formTitle = new Label("Add Domestic Flight to Airline");
+        formTitle.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffffff;");
+
+        TextField airlineCodeField = createDarkField("Airline Code (e.g. SJ or NW)");
+        TextField flightNumField = createDarkField("Flight Number (e.g. SJ501)");
+        TextField originField = createDarkField("Origin City (e.g. Cairo)");
+        TextField destField = createDarkField("Destination City (e.g. Aswan)");
+        TextField priceField = createDarkField("Base Price (e.g. 250.0)");
+        TextField taxField = createDarkField("Domestic Tax Rate e.g. 0.10 (default 0.10)");
+
+        Button addBtn = new Button(Assets.ICON_ADD + "  Add Flight");
+        addBtn.setMaxWidth(Double.MAX_VALUE);
+        addBtn.setStyle(
+                "-fx-background-color: #eab308;"
+                + "-fx-text-fill: #0f172a;"
+                + "-fx-font-weight: bold;"
+                + "-fx-font-size: 13px;"
+                + "-fx-padding: 10 16;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        addBtn.setOnAction(e -> {
+            try {
+                Airline airline = system.findAirlineByCode(airlineCodeField.getText());
+                if (airline == null) {
+                    showError("Airline not found for code: " + airlineCodeField.getText());
+                    return;
+                }
+                String fn = flightNumField.getText().trim();
+                String orig = originField.getText().trim();
+                String dest = destField.getText().trim();
+                double price = Double.parseDouble(priceField.getText().trim());
+                String taxText = taxField.getText().trim();
+                double taxRate = taxText.isEmpty() ? 0.10 : Double.parseDouble(taxText);
+
+                LocalDateTime dep = LocalDateTime.now().plusDays(1);
+                LocalDateTime arr = dep.plusHours(2);
+
+                Flight flight = new DomesticFlight(fn, orig, dest, dep, arr, price, FlightStatus.SCHEDULED, taxRate);
+                App.populateSeatsForFlight(flight, new String[]{"1A", "1B", "2A", "2B"});
+                system.addFlightToAirline(airline, flight);
+                showInfo("Flight " + fn + " added to " + airline.getName() + ".");
+                flightNumField.clear();
+                originField.clear();
+                destField.clear();
+                priceField.clear();
+                taxField.clear();
+            } catch (NumberFormatException nfe) {
+                showError("Please enter valid numeric values for price and tax rate.");
+            } catch (Exception ex) {
+                showError(ex.getMessage());
+            }
+        });
+
+        formCard.getChildren().addAll(
+                formTitle, airlineCodeField, flightNumField, originField, destField, priceField, taxField, addBtn
+        );
+        container.getChildren().add(formCard);
+        return container;
+    }
+
+    private VBox createOverviewPane() {
+        VBox pane = new VBox(12);
+        pane.setPadding(new Insets(20));
+        pane.setStyle("-fx-background-color: rgba(15, 23, 42, 0.78);");
+
+        ListView<Flight> flightsView = new ListView<>();
+        flightsView.getItems().setAll(system.getFlights());
+        flightsView.setPrefHeight(210);
+        flightsView.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.90);"
+                + "-fx-control-inner-background: rgba(15, 23, 42, 0.90);"
+                + "-fx-background-radius: 12;"
+        );
+
+        ListView<Booking> bookingsView = new ListView<>();
+        bookingsView.getItems().setAll(system.getBookings());
+        bookingsView.setPrefHeight(210);
+        bookingsView.setStyle(
+                "-fx-background-color: rgba(15, 23, 42, 0.90);"
+                + "-fx-control-inner-background: rgba(15, 23, 42, 0.90);"
+                + "-fx-background-radius: 12;"
+        );
+
+        Button refreshBtn = new Button("Refresh Lists");
+        refreshBtn.setStyle(
+                "-fx-background-color: #eab308;"
+                + "-fx-text-fill: #0f172a;"
+                + "-fx-font-weight: bold;"
+                + "-fx-padding: 8 16;"
+                + "-fx-background-radius: 8;"
+                + "-fx-cursor: hand;"
+        );
+        refreshBtn.setOnAction(e -> {
+            flightsView.getItems().setAll(system.getFlights());
+            bookingsView.getItems().setAll(system.getBookings());
+        });
+
+        Label flLbl = new Label(Assets.ICON_FLIGHTS + "  All Flights");
+        flLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #f8fafc;");
+
+        Label bkLbl = new Label(Assets.ICON_BOOKINGS + "  All Bookings");
+        bkLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #f8fafc;");
+
+        pane.getChildren().addAll(refreshBtn, flLbl, flightsView, bkLbl, bookingsView);
+        return pane;
+    }
+
+    // ==================== SAFE HELPERS ====================
+    private static Object invokeObj(Object target, String... methodNames) {
+        if (target == null) {
+            return null;
+        }
+        for (String name : methodNames) {
+            try {
+                Method m = target.getClass().getMethod(name);
+                return m.invoke(target);
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    private static String invokeString(Object target, String primary, String fallback, String defaultVal) {
+        Object res = invokeObj(target, primary, fallback);
+        return res != null ? String.valueOf(res) : defaultVal;
+    }
+
+    private static double invokeDouble(Object target, String methodName, double defaultVal) {
+        Object res = invokeObj(target, methodName);
+        if (res instanceof Number) {
+            return ((Number) res).doubleValue();
+        }
+        return defaultVal;
+    }
+
+    private TextField createDarkField(String prompt) {
+        TextField tf = new TextField();
+        tf.setPromptText(prompt);
+        tf.setStyle(
+                "-fx-background-color: #1e293b;"
+                + "-fx-text-fill: #f8fafc;"
+                + "-fx-prompt-text-fill: #94a3b8;"
+                + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+                + "-fx-border-radius: 8;"
+                + "-fx-background-radius: 8;"
+                + "-fx-padding: 8 12;"
+        );
+        return tf;
+    }
+
+    private void applyBackground(BorderPane pane) {
+        Image bg = Assets.load(Assets.IMG_BACKGROUND);
+        if (bg != null) {
+            BackgroundImage bgImg = new BackgroundImage(
+                    bg,
+                    BackgroundRepeat.NO_REPEAT,
+                    BackgroundRepeat.NO_REPEAT,
+                    BackgroundPosition.CENTER,
+                    new BackgroundSize(100, 100, true, true, true, true)
+            );
+            pane.setBackground(new Background(bgImg));
+        } else {
+            pane.setStyle("-fx-background-color: #0f172a;");
+        }
+    }
+
+    private void showInfo(String msg) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(Assets.APP_TITLE);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+
+    private void showError(String msg) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(Assets.APP_TITLE);
+        alert.setHeaderText(Assets.ICON_WARN + "  Error");
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+}
