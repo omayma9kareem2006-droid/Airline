@@ -1,3 +1,4 @@
+package com.mycompany.airlinereservationsystem;
 
 public enum BookingStatus {
 
