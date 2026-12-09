@@ -45,27 +45,25 @@ public final class Assets {
     public static final String ICON_PEOPLE = "👥";
 
     // ===================== IMAGES (file names inside resources/images) =====================
-    public static final String IMG_BACKGROUND = "background.jpg";  // full window background
+    public static final String IMG_BACKGROUND = "https://images.unsplash.com/photo-1659458449830-211efc4cf97f?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";  // full window background
     public static final String IMG_LOGO = "logo.png";              // replaces ICON_LOGO
     public static final String IMG_PASSENGER = "passenger.png";    // passenger card on welcome screen
     public static final String IMG_STAFF = "staff.png";            // staff card on welcome screen
+    //image left if we need to add images ,if not will remove it
 
     // ===================== helpers =====================
     public static Image load(String fileName) {
-        if (fileName == null || fileName.isBlank()) {
-            return null;
-        }
-        try {
-            URL url = Assets.class.getResource("/images/" + fileName);
-            return url == null ? null : new Image(url.toExternalForm());
-        } catch (Exception e) {
-            return null;
-        }
+    try {
+        return new Image(fileName);
+    } catch (Exception e) {
+        return null;
     }
+}
 
     /** Returns an ImageView, or null when the file does not exist. */
     public static ImageView view(String fileName, double height) {
-        Image img = load(fileName);
+        Image img = load(fileName)
+                ;
         if (img == null) {
             return null;
         }
