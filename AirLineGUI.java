@@ -1,4 +1,16 @@
-package com.mycompany.airlinereservationsystem;
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.unit_test;
+
+
+
+/**
+ *
+ * @author fareha
+ */
+
 
 import java.lang.reflect.Method;
 import java.time.LocalDate;
@@ -821,141 +833,231 @@ public class AirLineGUI {
     }
 
     // ==================== SIMULATED PAYMENT ====================
-    private void showPaymentDialog(Booking booking, Runnable onPaymentSuccess) {
-        Stage paymentStage = new Stage();
-        paymentStage.initOwner(primaryStage);
-        paymentStage.initModality(Modality.APPLICATION_MODAL);
-        paymentStage.setTitle("Complete Payment");
+    
+private void showPaymentDialog(Booking booking, Runnable onPaymentSuccess) {
+    Stage paymentStage = new Stage();
+    paymentStage.initOwner(primaryStage);
+    paymentStage.initModality(Modality.APPLICATION_MODAL);
+    paymentStage.setTitle("Complete Payment");
 
-        VBox card = new VBox(14);
-        card.setPadding(new Insets(24));
-        card.setPrefWidth(390);
-        card.setStyle(
-                "-fx-background-color: #0f172a;"
-                + "-fx-background-radius: 16;"
-                + "-fx-border-color: rgba(251, 191, 36, 0.55);"
-                + "-fx-border-radius: 16;"
-                + "-fx-border-width: 1.2;"
-        );
+    VBox card = new VBox(14);
+    card.setPadding(new Insets(24));
+    card.setPrefWidth(390);
+    card.setStyle(
+            "-fx-background-color: #0f172a;"
+            + "-fx-background-radius: 16;"
+            + "-fx-border-color: rgba(251, 191, 36, 0.55);"
+            + "-fx-border-radius: 16;"
+            + "-fx-border-width: 1.2;"
+    );
 
-        Label title = new Label("Complete Your Booking");
-        title.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 20px; -fx-font-weight: bold;");
+    Label title = new Label("Complete Your Booking");
+    title.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 20px; -fx-font-weight: bold;");
 
-        Label bookingId = new Label("Booking ID: " + booking.getBookingId());
-        bookingId.setStyle("-fx-text-fill: #cbd5e1; -fx-font-size: 12px;");
+    Label bookingId = new Label("Booking ID: " + booking.getBookingId());
+    bookingId.setStyle("-fx-text-fill: #cbd5e1; -fx-font-size: 12px;");
 
-        Label total = new Label("Total Amount: " + Assets.CURRENCY
-                + String.format("%.2f", booking.calculateTotal()));
-        total.setStyle("-fx-text-fill: #fbbf24; -fx-font-size: 18px; -fx-font-weight: bold;");
+    Label total = new Label("Total Amount: " + Assets.CURRENCY
+            + String.format("%.2f", booking.calculateTotal()));
+    total.setStyle("-fx-text-fill: #fbbf24; -fx-font-size: 18px; -fx-font-weight: bold;");
 
-        Label methodLabel = new Label("Select Payment Method");
-        methodLabel.setStyle("-fx-text-fill: #e2e8f0; -fx-font-weight: bold;");
+    Label methodLabel = new Label("Select Payment Method");
+    methodLabel.setStyle("-fx-text-fill: #e2e8f0; -fx-font-weight: bold;");
 
-        ComboBox<PaymentMethod> methodBox = new ComboBox<>();
-        methodBox.getItems().setAll(PaymentMethod.values());
-        methodBox.setMaxWidth(Double.MAX_VALUE);
-        methodBox.setPromptText("Choose a payment method");
-        methodBox.setConverter(new StringConverter<PaymentMethod>() {
-            @Override
-            public String toString(PaymentMethod method) {
-                return method == null ? "" : method.name().replace('_', ' ');
-            }
+    ComboBox<PaymentMethod> methodBox = new ComboBox<>();
+    methodBox.getItems().setAll(PaymentMethod.values());
+    methodBox.setMaxWidth(Double.MAX_VALUE);
+    methodBox.setPromptText("Choose a payment method");
 
-            @Override
-            public PaymentMethod fromString(String value) {
-                return null;
-            }
-        });
-        // Light field keeps the selected value and prompt clearly visible.
-        methodBox.setStyle(
-                "-fx-background-color: #f8fafc;"
-                + "-fx-border-color: #fbbf24;"
-                + "-fx-border-width: 1.5;"
-                + "-fx-border-radius: 7;"
-                + "-fx-background-radius: 7;"
-                + "-fx-prompt-text-fill: #64748b;"
-                + "-fx-font-size: 13px;"
-        );
+    methodBox.setConverter(new StringConverter<PaymentMethod>() {
+        @Override
+        public String toString(PaymentMethod method) {
+            return method == null ? "" : method.name().replace('_', ' ');
+        }
 
-        // Navy dropdown with readable white text and a gold hover state.
-        methodBox.setButtonCell(new ListCell<PaymentMethod>() {
-            @Override
-            protected void updateItem(PaymentMethod method, boolean empty) {
-                super.updateItem(method, empty);
-                setText(empty || method == null ? "Choose a payment method"
-                        : method.name().replace('_', ' '));
-                setTextFill(javafx.scene.paint.Color.web("#0f172a"));
-                setStyle("-fx-background-color: #f8fafc; -fx-padding: 7 10 7 10;");
-            }
-        });
-        methodBox.setCellFactory(listView -> new ListCell<PaymentMethod>() {
-            @Override
-            protected void updateItem(PaymentMethod method, boolean empty) {
-                super.updateItem(method, empty);
-                setText(empty || method == null ? null : method.name().replace('_', ' '));
-                setTextFill(javafx.scene.paint.Color.web("#f8fafc"));
-                setStyle("-fx-background-color: #0f172a; -fx-padding: 9 10 9 10;");
-            }
-        });
+        @Override
+        public PaymentMethod fromString(String value) {
+            return null;
+        }
+    });
 
-        Label demoNote = new Label("Demo payment only — no real card or money transaction.");
-        demoNote.setWrapText(true);
-        demoNote.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+    methodBox.setStyle(
+            "-fx-background-color: #f8fafc;"
+            + "-fx-border-color: #fbbf24;"
+            + "-fx-border-width: 1.5;"
+            + "-fx-border-radius: 7;"
+            + "-fx-background-radius: 7;"
+            + "-fx-font-size: 13px;"
+    );
 
-        Button payNowBtn = new Button("Pay Now");
-        payNowBtn.setMaxWidth(Double.MAX_VALUE);
-        payNowBtn.setStyle(
-                "-fx-background-color: #eab308;"
-                + "-fx-text-fill: #0f172a;"
-                + "-fx-font-weight: bold;"
-                + "-fx-padding: 11 18;"
-                + "-fx-background-radius: 9;"
-                + "-fx-cursor: hand;"
-        );
-        payNowBtn.setOnAction(e -> {
-            PaymentMethod method = methodBox.getValue();
-            if (method == null) {
-                showError("Please select a payment method.");
+    methodBox.setButtonCell(new ListCell<PaymentMethod>() {
+        @Override
+        protected void updateItem(PaymentMethod method, boolean empty) {
+            super.updateItem(method, empty);
+            setText(empty || method == null
+                    ? "Choose a payment method"
+                    : method.name().replace('_', ' '));
+            setTextFill(Color.web("#0f172a"));
+            setStyle("-fx-background-color: #f8fafc; -fx-padding: 7 10;");
+        }
+    });
+
+    methodBox.setCellFactory(listView -> new ListCell<PaymentMethod>() {
+        @Override
+        protected void updateItem(PaymentMethod method, boolean empty) {
+            super.updateItem(method, empty);
+            setText(empty || method == null
+                    ? null : method.name().replace('_', ' '));
+            setTextFill(Color.web("#f8fafc"));
+            setStyle("-fx-background-color: #0f172a; -fx-padding: 9 10;");
+        }
+    });
+
+    // Visa card information
+    Label cardDetailsTitle = new Label("Visa Card Details");
+    cardDetailsTitle.setStyle(
+            "-fx-text-fill: #fbbf24;"
+            + "-fx-font-size: 14px;"
+            + "-fx-font-weight: bold;"
+    );
+
+    TextField cardholderField = createDarkField("Cardholder Name");
+    TextField cardNumberField = createDarkField("Card Number");
+    PasswordField cvvField = new PasswordField();
+    cvvField.setPromptText("CVV");
+    cvvField.setStyle(
+            "-fx-background-color: #1e293b;"
+            + "-fx-text-fill: #f8fafc;"
+            + "-fx-prompt-text-fill: #94a3b8;"
+            + "-fx-border-color: rgba(255, 255, 255, 0.14);"
+            + "-fx-border-radius: 8;"
+            + "-fx-background-radius: 8;"
+            + "-fx-padding: 9 12;"
+    );
+
+    VBox cardFields = new VBox(10,
+            cardDetailsTitle,
+            cardholderField,
+            cardNumberField,
+            cvvField
+    );
+
+    // Show card fields only when Visa is selected
+    cardFields.setVisible(false);
+    cardFields.setManaged(false);
+
+    methodBox.setOnAction(e -> {
+        boolean visaSelected = methodBox.getValue() == PaymentMethod.VISA;
+        cardFields.setVisible(visaSelected);
+        cardFields.setManaged(visaSelected);
+    });
+
+    Label demoNote = new Label(
+            "Demo payment only — no real card or money transaction."
+    );
+    demoNote.setWrapText(true);
+    demoNote.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+
+    Button payNowBtn = new Button("Pay Now");
+    payNowBtn.setMaxWidth(Double.MAX_VALUE);
+    payNowBtn.setStyle(
+            "-fx-background-color: #eab308;"
+            + "-fx-text-fill: #0f172a;"
+            + "-fx-font-weight: bold;"
+            + "-fx-padding: 11 18;"
+            + "-fx-background-radius: 9;"
+            + "-fx-cursor: hand;"
+    );
+
+    payNowBtn.setOnAction(e -> {
+        PaymentMethod method = methodBox.getValue();
+
+        if (method == null) {
+            showError("Please select a payment method.");
+            return;
+        }
+
+        // Validate Visa information
+        if (method == PaymentMethod.VISA) {
+            String cardholder = cardholderField.getText().trim();
+            String cardNumber = cardNumberField.getText().replaceAll("\\s", "");
+            String cvv = cvvField.getText().trim();
+
+            if (cardholder.isEmpty()) {
+                showError("Please enter the cardholder name.");
                 return;
             }
 
-            try {
-                BookingResult result = system.payForBooking(booking.getBookingId(), method);
-                if (result.isSuccess()) {
-                    paymentStage.close();
-                    if (onPaymentSuccess != null) {
-                        onPaymentSuccess.run();
-                    }
-                    showInfo("Payment successful!\n"
-                            + "Booking ID: " + booking.getBookingId() + "\n"
-                            + "Payment Method: " + methodBox.getConverter().toString(method) + "\n"
-                            + "Your seat is now confirmed.");
-                } else {
-                    showError(result.getMessage());
-                }
-            } catch (Exception ex) {
-                showError(ex.getMessage() == null ? "Payment could not be completed." : ex.getMessage());
+            if (!cardNumber.matches("\\d{13,19}")) {
+                showError("Card number must contain 13 to 19 digits.");
+                return;
             }
-        });
 
-        Button cancelBtn = new Button("Pay Later");
-        cancelBtn.setMaxWidth(Double.MAX_VALUE);
-        cancelBtn.setStyle(
-                "-fx-background-color: rgba(255, 255, 255, 0.08);"
-                + "-fx-text-fill: #e2e8f0;"
-                + "-fx-font-weight: bold;"
-                + "-fx-padding: 10 18;"
-                + "-fx-background-radius: 9;"
-                + "-fx-cursor: hand;"
-        );
-        cancelBtn.setOnAction(e -> paymentStage.close());
+            if (!cvv.matches("\\d{3}")) {
+                showError("CVV must contain exactly 3 digits.");
+                return;
+            }
+        }
 
-        card.getChildren().addAll(title, bookingId, total, methodLabel, methodBox, demoNote, payNowBtn, cancelBtn);
-        Scene scene = new Scene(card);
-        scene.setFill(Color.TRANSPARENT);
-        paymentStage.setScene(scene);
-        paymentStage.showAndWait();
-    }
+        try {
+            BookingResult result = system.payForBooking(
+                    booking.getBookingId(), method
+            );
+
+            if (result.isSuccess()) {
+                paymentStage.close();
+
+                if (onPaymentSuccess != null) {
+                    onPaymentSuccess.run();
+                }
+
+                showInfo(
+                        "Payment successful!\n"
+                        + "Booking ID: " + booking.getBookingId() + "\n"
+                        + "Payment Method: " + method.name() + "\n"
+                        + "Your seat is now confirmed."
+                );
+            } else {
+                showError(result.getMessage());
+            }
+
+        } catch (Exception ex) {
+            showError(ex.getMessage() == null
+                    ? "Payment could not be completed."
+                    : ex.getMessage());
+        }
+    });
+
+    Button cancelBtn = new Button("Pay Later");
+    cancelBtn.setMaxWidth(Double.MAX_VALUE);
+    cancelBtn.setStyle(
+            "-fx-background-color: rgba(255, 255, 255, 0.08);"
+            + "-fx-text-fill: #e2e8f0;"
+            + "-fx-font-weight: bold;"
+            + "-fx-padding: 10 18;"
+            + "-fx-background-radius: 9;"
+            + "-fx-cursor: hand;"
+    );
+    cancelBtn.setOnAction(e -> paymentStage.close());
+
+    card.getChildren().addAll(
+            title,
+            bookingId,
+            total,
+            methodLabel,
+            methodBox,
+            cardFields,
+            demoNote,
+            payNowBtn,
+            cancelBtn
+    );
+
+    Scene scene = new Scene(card);
+    scene.setFill(Color.TRANSPARENT);
+    paymentStage.setScene(scene);
+    paymentStage.showAndWait();
+}
+
 
     private String getSeatPriceReason(Seat seat) {
         String seatType = seat.getSeatClass();
