@@ -78,29 +78,6 @@ The Maven build compiles all top-level `*.java` source files in the project fold
 
 Supporting enums and classes include `FlightStatus`, `BookingStatus`, `PaymentStatus`, `PaymentMethod`, `BookingResult`, `Cancellable`, `Priceable`, and `SeatUnavailableException`.
 
-## Requirements
-
-- JDK 25
-- Maven 3.9 or newer
-- Internet access for Maven dependencies on the first run
-
-Verify the tools with:
-
-```powershell
-java -version
-mvn -version
-```
-
-## Run the application
-
-From the project folder:
-
-```powershell
-mvn javafx:run
-```
-
-This is configured in `pom.xml` to launch `Appp`, which extends `javafx.application.Application`.
-
 ## Demo data
 
 The application starts with two airlines:
@@ -157,22 +134,6 @@ Seat prices differ by cabin and extras:
 - Business: 3,000, or 3,500 with lounge access
 - First Class: 5,000, or 6,500 with a private suite
 
-## Build
-
-Compile the project with:
-
-```powershell
-mvn clean compile
-```
-
-Create package output with:
-
-```powershell
-mvn clean package
-```
-
-Compiled classes are written beneath `target/classes` according to the Maven configuration.
-
 ## Persistence and limitations
 
 This project is a UI and domain-model demonstration:
@@ -182,4 +143,3 @@ This project is a UI and domain-model demonstration:
 - Staff authentication uses one constant demo code.
 - Passenger registration does not use passwords.
 - No database or external airline API is configured.
-- The repository may contain generated `target/` output; source changes should normally be made to the top-level Java files.
