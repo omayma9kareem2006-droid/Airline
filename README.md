@@ -4,7 +4,8 @@ SkyJet is a Java desktop airline reservation application built with JavaFX. It p
 
 The application uses in-memory data only. Starting the application creates a fresh sample airline, flight, passenger, and seat dataset.
 
-![Uploading Organization Invitation Link-2026-12-19-214105.png…]()
+![Uploading compressO-Organization Invitation Link-2026-12-19-214105.png…]()
+
 
 ## Features
 
